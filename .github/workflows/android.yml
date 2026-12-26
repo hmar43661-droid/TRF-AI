@@ -1,4 +1,3 @@
-
 name: TRF AI Android Build
 
 on:
@@ -25,10 +24,7 @@ jobs:
 
       - name: Prepare Android SDK
         run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          test -d "$ANDROID_HOME"
           SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)
-          test -x "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses
           "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
 
@@ -37,26 +33,16 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Verify and Extract Source
-        run: |
-          test -f TRF-AI-Android-Source-v0.2.zip
-          unzip -t TRF-AI-Android-Source-v0.2.zip
-          unzip -q TRF-AI-Android-Source-v0.2.zip -d source
-          test -f source/settings.gradle.kts
-          test -f source/app/build.gradle.kts
-          test -f source/app/src/main/AndroidManifest.xml
+      - name: Extract Source
+        run: unzip -q TRF-AI-Android-Source-v0.3.zip -d source
 
       - name: Build APK
         working-directory: source
-        run: gradle --no-daemon --stacktrace assembleDebug
-
-      - name: Verify APK
-        run: |
-          test -s source/app/build/outputs/apk/debug/app-debug.apk
+        run: gradle --no-daemon --stacktrace assembleRelease
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: TRF-AI-v0.2
-          path: source/app/build/outputs/apk/debug/app-debug.apk
+          name: TRF-AI-v0.3
+          path: source/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
