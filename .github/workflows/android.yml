@@ -22,19 +22,23 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Prepare Android SDK
+      - name: Prepare tools
         run: |
+          sudo apt-get update
+          sudo apt-get install -y glslang-tools
           SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)
-          yes | "$SDKMANAGER" --licenses
-          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
+          yes | "$SDKMANAGER" --licenses > /dev/null
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "ndk;27.0.12077973" "cmake;3.22.1"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Extract Source
-        run: unzip -q TRF-AI-Android-Source-v0.3.zip -d source
+      - name: Extract source and download models
+        run: |
+          unzip -q TRF-AI-Android-Source-v0.4.zip -d source
+          cd source && sh tools/fetch.sh
 
       - name: Build APK
         working-directory: source
@@ -43,6 +47,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: TRF-AI-v0.3
+          name: TRF-AI-v0.4
           path: source/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
