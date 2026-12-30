@@ -48,6 +48,20 @@ APISR_WEIGHTS = {
     "apisr-hq": APISR + "v0.3.0/4x_APISR_DAT_GAN_generator.pth",
 }
 APISR_LONG_SIDE = 1280
+LOAD_ERRORS = {}
+
+
+def load_apisr(file):
+    """APISR checkpoints wrap the weights and prefix the names with "_orig_mod."."""
+    state = torch.load(file, map_location="cpu", weights_only=True)
+    for key in ("model_state_dict", "params_ema", "params", "state_dict"):
+        if key in state:
+            state = state[key]
+            break
+    state = {key.replace("_orig_mod.", "").replace("module.", ""): value for key, value in state.items()}
+    return ModelLoader().load_from_state_dict(state)
+
+
 for name, url in APISR_WEIGHTS.items():
     try:
         file = os.path.basename(url)
@@ -55,8 +69,9 @@ for name, url in APISR_WEIGHTS.items():
             urllib.request.urlretrieve(url, file + ".tmp")
             os.replace(file + ".tmp", file)
         # The whole descriptor is kept: it pads tiles to the size DAT needs.
-        MODELS[name] = ModelLoader().load_from_file(file).eval().to("cuda")
+        MODELS[name] = load_apisr(file).eval().to("cuda")
     except Exception as error:  # the other tools keep working
+        LOAD_ERRORS[name] = f"{type(error).__name__}: {error}"[:200]
         print(f"Could not load {name}: {error}")
 
 
@@ -72,6 +87,7 @@ try:
         os.replace("cugan.tmp", "cugan.pth")
     MODELS["cugan"] = ModelLoader().load_from_file("cugan.pth").eval().to("cuda")
 except Exception as error:
+    LOAD_ERRORS["cugan"] = f"{type(error).__name__}: {error}"[:200]
     print(f"Could not load cugan: {error}")
 SCALES = {"cugan": 2}  # every other model is 4x
 COMPARE_MODELS = ["apisr-fast", "apisr-hq", "cugan", "anime-hq", "anime-video"]
@@ -142,7 +158,8 @@ def process_photo(path, s):
 def read_settings(text):
     s = {**DEFAULTS, **json.loads(text or "{}")}
     if s["model"] != "none" and s["model"] not in MODELS:
-        raise gr.Error("Unknown model")
+        reason = LOAD_ERRORS.get(s["model"], "this server does not have it")
+        raise gr.Error(f'Model {s["model"]} is not available: {reason}')
     s["passes"] = min(max(int(s["passes"]), 1), 3)
     s["scale"] = min(max(int(s["scale"]), 1), 4)
     s["fps"] = min(max(int(s["fps"]), 1), 4)
