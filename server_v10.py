@@ -41,6 +41,24 @@ MODELS = {name: load(url) for name, url in WEIGHTS.items()}
 RIFE = AutoModel.from_pretrained(ConfigType.RIFE_IFNet_v426_heavy, device=torch.device("cuda"), fp16=False)
 
 
+APISR = "https://github.com/Kiteretsu77/APISR/releases/download/"  # GPL-3.0, made for anime
+APISR_WEIGHTS = {
+    "apisr-fast": APISR + "v0.2.0/4x_APISR_RRDB_GAN_generator.pth",
+    "apisr-hq": APISR + "v0.3.0/4x_APISR_DAT_GAN_generator.pth",
+}
+APISR_LONG_SIDE = 1280
+for name, url in APISR_WEIGHTS.items():
+    try:
+        file = os.path.basename(url)
+        if not os.path.exists(file):
+            urllib.request.urlretrieve(url, file + ".tmp")
+            os.replace(file + ".tmp", file)
+        # The whole descriptor is kept: it pads tiles to the size DAT needs.
+        MODELS[name] = ModelLoader().load_from_file(file).eval().to("cuda")
+    except Exception as error:  # the other tools keep working
+        print(f"Could not load {name}: {error}")
+
+
 def enlarge(model, frame, tile=384, pad=10):
     """frame: HxWx3 RGB uint8. Returns the 4x frame, processed in tiles to save GPU memory."""
     h, w, _ = frame.shape
@@ -105,7 +123,7 @@ def process_photo(path, s):
 
 def read_settings(text):
     s = {**DEFAULTS, **json.loads(text or "{}")}
-    if s["model"] != "none" and s["model"] not in WEIGHTS:
+    if s["model"] != "none" and s["model"] not in MODELS:
         raise gr.Error("Unknown model")
     s["passes"] = min(max(int(s["passes"]), 1), 3)
     s["scale"] = min(max(int(s["scale"]), 1), 4)
@@ -158,6 +176,9 @@ def restore(frame, size, s):
         for index in range(s["passes"]):
             if index:
                 source = cv2.resize(big, (w, h), interpolation=cv2.INTER_AREA)
+            if s["model"] in APISR_WEIGHTS and max(source.shape[:2]) > APISR_LONG_SIDE:
+                k = APISR_LONG_SIDE / max(source.shape[:2])
+                source = cv2.resize(source, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
             big = resize_to(model_pass(MODELS[s["model"]], source, s["quality"]), size)
         big = cv2.addWeighted(big, s["strength"], base, 1 - s["strength"], 0)
     big = unsharp(big, s["improve_detail"], 3.0)
@@ -338,7 +359,7 @@ def process_depth(path, s):
                 writer = subprocess.Popen(
                     [imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error",
                      "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(fps), "-i", "-",
-                     "-c:v", "libx264", "-crf", str(s["cq"]), "-preset", "veryfast", "-pix_fmt", "yuv420p", output],
+                     "-c:v", "libx264", "-crf", str(s["cq"]), "-preset", "veryfast", "-g", "12", "-pix_fmt", "yuv420p", output],
                     stdin=subprocess.PIPE,
                 )
             writer.stdin.write(np.ascontiguousarray(picture).tobytes())
@@ -400,7 +421,7 @@ def process(video, settings):
                     [imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error",
                      "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{size[0]}x{size[1]}",
                      "-r", str(out_fps), "-i", "-", *audio,
-                     *codec, "-crf", str(s["cq"]), "-preset", "veryfast", "-pix_fmt", "yuv420p", output],
+                     *codec, "-crf", str(s["cq"]), "-preset", "veryfast", "-g", "12", "-pix_fmt", "yuv420p", output],
                     stdin=subprocess.PIPE,
                 )
             writer.stdin.write(np.ascontiguousarray(big).tobytes())
@@ -424,4 +445,4 @@ demo = gr.Interface(
     title="TRF AI Server",
 )
 
-demo.queue(max_size=5).launch()
+demo.queue(max_size=5).launch(show_error=True)
