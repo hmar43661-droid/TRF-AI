@@ -1,4 +1,5 @@
 import bisect
+import hashlib
 import json
 import math
 import os
@@ -59,19 +60,36 @@ for name, url in APISR_WEIGHTS.items():
         print(f"Could not load {name}: {error}")
 
 
-def enlarge(model, frame, tile=384, pad=10):
-    """frame: HxWx3 RGB uint8. Returns the 4x frame, processed in tiles to save GPU memory."""
+# Real-CUGAN (MIT, bilibili), a 2x anime model. The checksum makes sure the file is the original one.
+CUGAN_URL = "https://huggingface.co/spaces/AyakuraMei/Real-CUGAN/resolve/main/weights_v3/up2x-latest-conservative.pth"
+CUGAN_SHA256 = "6cfe3b23687915d08ba96010f25198d9cfe8a683aa4131f1acf7eaa58ee1de93"
+try:
+    if not os.path.exists("cugan.pth"):
+        urllib.request.urlretrieve(CUGAN_URL, "cugan.tmp")
+        with open("cugan.tmp", "rb") as handle:
+            if hashlib.sha256(handle.read()).hexdigest() != CUGAN_SHA256:
+                raise ValueError("checksum does not match")
+        os.replace("cugan.tmp", "cugan.pth")
+    MODELS["cugan"] = ModelLoader().load_from_file("cugan.pth").eval().to("cuda")
+except Exception as error:
+    print(f"Could not load cugan: {error}")
+SCALES = {"cugan": 2}  # every other model is 4x
+COMPARE_MODELS = ["apisr-fast", "apisr-hq", "cugan", "anime-hq", "anime-video"]
+
+
+def enlarge(model, frame, scale=4, tile=384, pad=10):
+    """frame: HxWx3 RGB uint8. Returns the enlarged frame, processed in tiles to save GPU memory."""
     h, w, _ = frame.shape
     src = torch.from_numpy(frame).to("cuda").permute(2, 0, 1).float().div_(255)[None]
-    out = torch.zeros((1, 3, h * 4, w * 4), device="cpu", dtype=torch.uint8)
+    out = torch.zeros((1, 3, h * scale, w * scale), device="cpu", dtype=torch.uint8)
     for y in range(0, h, tile):
         for x in range(0, w, tile):
             y0, x0 = max(y - pad, 0), max(x - pad, 0)
             y1, x1 = min(y + tile + pad, h), min(x + tile + pad, w)
             big = model(src[:, :, y0:y1, x0:x1]).clamp_(0, 1).mul_(255).round_().byte()
-            th, tw = min(tile, h - y) * 4, min(tile, w - x) * 4
-            cy, cx = (y - y0) * 4, (x - x0) * 4
-            out[:, :, y * 4:y * 4 + th, x * 4:x * 4 + tw] = big[:, :, cy:cy + th, cx:cx + tw].cpu()
+            th, tw = min(tile, h - y) * scale, min(tile, w - x) * scale
+            cy, cx = (y - y0) * scale, (x - x0) * scale
+            out[:, :, y * scale:y * scale + th, x * scale:x * scale + tw] = big[:, :, cy:cy + th, cx:cx + tw].cpu()
     return out[0].permute(1, 2, 0).numpy()
 
 
@@ -100,7 +118,7 @@ DEFAULTS = {
     "model": "anime-video", "quality": False, "passes": 1, "scale": 2, "fps": 1, "slow_motion": False,
     "strength": 1.0, "fix_compression": 0.0, "reduce_noise": 0.0, "improve_detail": 0.0,
     "sharpen": 0.0, "dehalo": 0.0, "deblur": 0.0, "codec": "h264", "cq": 18,
-    "depth": None, "depth_color": "gray",
+    "depth": None, "depth_color": "gray", "compare": False,
     "curve": None, "stretch": 1, "out_fps": 60, "interpolate": True, "dedupe": True,
 }
 MAX_OUTPUT_SECONDS = 30
@@ -151,10 +169,10 @@ def clean(frame, s):
     return frame
 
 
-def model_pass(model, frame, quality):
-    big = enlarge(model, frame)
+def model_pass(model, frame, quality, scale=4):
+    big = enlarge(model, frame, scale)
     if quality:  # average with a mirrored run: steadier result, twice the time
-        mirrored = enlarge(model, np.ascontiguousarray(frame[:, ::-1]))[:, ::-1]
+        mirrored = enlarge(model, np.ascontiguousarray(frame[:, ::-1]), scale)[:, ::-1]
         big = cv2.addWeighted(big, 0.5, np.ascontiguousarray(mirrored), 0.5, 0)
     return big
 
@@ -179,7 +197,7 @@ def restore(frame, size, s):
             if s["model"] in APISR_WEIGHTS and max(source.shape[:2]) > APISR_LONG_SIDE:
                 k = APISR_LONG_SIDE / max(source.shape[:2])
                 source = cv2.resize(source, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
-            big = resize_to(model_pass(MODELS[s["model"]], source, s["quality"]), size)
+            big = resize_to(model_pass(MODELS[s["model"]], source, s["quality"], SCALES.get(s["model"], 4)), size)
         big = cv2.addWeighted(big, s["strength"], base, 1 - s["strength"], 0)
     big = unsharp(big, s["improve_detail"], 3.0)
     big = unsharp(big, 1.5 * s["deblur"], 0.7)
@@ -372,12 +390,41 @@ def process_depth(path, s):
     return output
 
 
-SECONDS_PER_FRAME = {"none": 0.2, "anime-video": 0.5, "apisr-fast": 1.0, "apisr-hq": 4.0}
+SECONDS_PER_FRAME = {"none": 0.2, "anime-video": 0.5, "apisr-fast": 1.0, "cugan": 1.0, "apisr-hq": 4.0}
+
+
+def process_compare(path, s):
+    """One picture with the same crop from every model, stacked top to bottom."""
+    with Image.open(path) as picture:
+        frame = np.array(ImageOps.exif_transpose(picture).convert("RGB"))
+    h, w = frame.shape[:2]
+    # A crop from the middle, so every model is judged on real source pixels.
+    k = min(1.0, max(960 / max(w, h), 0.5))
+    cw, ch = int(w * k) // 2 * 2, int(h * k) // 2 * 2
+    crop = np.ascontiguousarray(frame[(h - ch) // 2:(h - ch) // 2 + ch, (w - cw) // 2:(w - cw) // 2 + cw])
+    z = min(2.0, 1920 / max(cw, ch))
+    size = (int(cw * z) // 2 * 2, int(ch * z) // 2 * 2)
+    names, pictures = ["original"], [cv2.resize(crop, size, interpolation=cv2.INTER_CUBIC)]
+    for name in COMPARE_MODELS:
+        if name not in MODELS:
+            continue
+        source = crop
+        # The same reduction the video run applies to large sources.
+        if name in APISR_WEIGHTS and max(w, h) > APISR_LONG_SIDE:
+            f = APISR_LONG_SIDE / max(w, h)
+            source = cv2.resize(crop, None, fx=f, fy=f, interpolation=cv2.INTER_AREA)
+        pictures.append(np.ascontiguousarray(resize_to(model_pass(MODELS[name], source, False, SCALES.get(name, 4)), size)))
+        names.append(name)
+    output = os.path.join(tempfile.mkdtemp(), "trf_compare." + ".".join(names) + ".png")
+    Image.fromarray(np.concatenate(pictures, axis=0)).save(output)
+    return output
 
 
 def gpu_seconds(video, settings):
     """Asks for about what the job needs, so a short clip fits in a small remaining quota."""
     s = read_settings(settings)
+    if s["compare"]:
+        return 60
     if video.lower().endswith(PHOTO_TYPES):
         frames = 1
     else:
@@ -401,6 +448,8 @@ def process(video, settings):
     if not video:
         raise gr.Error("No file")
     s = read_settings(settings)
+    if s["compare"]:
+        return process_compare(video, s)
     if s["depth"]:
         return process_depth(video, s)
     if video.lower().endswith(PHOTO_TYPES):
