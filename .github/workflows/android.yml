@@ -37,7 +37,7 @@ jobs:
 
       - name: Extract source and download models
         run: |
-          unzip -q TRF-AI-Android-Source-v0.15.zip -d source
+          unzip -q TRF-AI-Android-Source-v0.16.zip -d source
           cd source && sh tools/fetch.sh
 
       - name: Build APK
@@ -47,7 +47,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: TRF-AI-v0.15
+          name: TRF-AI-v0.16
           path: source/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
 
@@ -55,6 +55,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp source/app/build/outputs/apk/release/app-release.apk TRF-AI-v0.15.apk
-          gh release view v0.15 >/dev/null 2>&1 || gh release create v0.15 --prerelease --target "$GITHUB_SHA" --title "TRF AI 0.15" --notes "Test build"
-          gh release upload v0.15 TRF-AI-v0.15.apk --clobber
+          cp source/app/build/outputs/apk/release/app-release.apk TRF-AI-v0.16.apk
+          gh release view v0.16 >/dev/null 2>&1 || gh release create v0.16 --prerelease --target "$GITHUB_SHA" --title "TRF AI 0.16" --notes "Test build"
+          gh release upload v0.16 TRF-AI-v0.16.apk --clobber
