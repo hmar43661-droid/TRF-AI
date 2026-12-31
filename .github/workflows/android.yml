@@ -37,7 +37,7 @@ jobs:
 
       - name: Extract source and download models
         run: |
-          unzip -q AMVspace-Android-Source-v0.18.zip -d source
+          unzip -q TRF-AI-Android-Source-v0.19.zip -d source
           cd source && sh tools/fetch.sh
 
       - name: Build APK
@@ -47,7 +47,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: AMVspace-v0.18
+          name: TRF-AI-v0.19
           path: source/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
 
@@ -55,6 +55,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp source/app/build/outputs/apk/release/app-release.apk AMVspace-v0.18.apk
-          gh release view v0.18 >/dev/null 2>&1 || gh release create v0.18 --prerelease --target "$GITHUB_SHA" --title "AMVspace 0.18" --notes "Test build"
-          gh release upload v0.18 AMVspace-v0.18.apk --clobber
+          cp source/app/build/outputs/apk/release/app-release.apk TRF-AI-v0.19.apk
+          gh release view v0.19 >/dev/null 2>&1 || gh release create v0.19 --prerelease --target "$GITHUB_SHA" --title "TRF AI 0.19" --notes "Test build"
+          gh release upload v0.19 TRF-AI-v0.19.apk --clobber
