@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TRF AI — تحسين فيديوهات الأنمي</title>
-<meta name="description" content="تطبيق أندرويد مجاني لرفع جودة فيديوهات وصور الأنمي بالذكاء الاصطناعي.">
+<title>TRF AI — AI anime video enhancer</title>
+<meta name="description" content="A free Android app that upscales anime videos and photos with AI.">
 <style>
 :root{--bg:#070914;--card:#141a2e;--line:#2a3354;--text:#eef0ff;--muted:#9aa3c2;--a:#9b6bff;--b:#4fd1ff}
 *{box-sizing:border-box;margin:0}
@@ -28,44 +28,44 @@ a{color:var(--b)}
 <body>
 <main>
 <header>
-<img src="logo.png" alt="شعار TRF AI">
+<img src="logo.png" alt="TRF AI logo">
 <h1>TRF AI</h1>
-<p class="sub">حسّن فيديوهات وصور الأنمي بالذكاء الاصطناعي على هاتفك</p>
+<p class="sub">Enhance anime videos and photos with AI, right from your phone</p>
 </header>
-<a class="btn" id="dl" href="https://github.com/hmar43661-droid/TRF-AI/releases/download/v0.15/TRF-AI-v0.15.apk">تحميل التطبيق</a>
-<p class="small" style="text-align:center">الإصدار 0.15 · حوالي 130 ميغا · أندرويد 8 فما فوق (ميزات الذكاء الاصطناعي تحتاج 9) · معالج 64 بت</p>
-<button class="share" id="share">مشاركة الصفحة</button>
+<a class="btn" id="dl" href="https://github.com/hmar43661-droid/TRF-AI/releases/download/v0.15/TRF-AI-v0.15.apk">Download APK</a>
+<p class="small" style="text-align:center">Version 0.15 · about 130 MB · Android 8+ (AI features need Android 9+) · 64-bit ARM</p>
+<button class="share" id="share">Share this page</button>
 <section>
-<h2>شنو يسوي؟</h2>
+<h2>Features</h2>
 <ul>
-<li>رفع الدقة حتى 4K بموديلات للأنمي</li>
-<li>تنعيم الحركة والتايم ريماب</li>
-<li>خريطة العمق (Depth map)</li>
-<li>مقارنة الموديلات على نفس الفريم</li>
-<li>معالجة على الهاتف أو على السيرفر</li>
+<li>Upscaling up to 4K with anime models</li>
+<li>Smooth motion and time remapping</li>
+<li>Depth maps</li>
+<li>Compare models on the same frame</li>
+<li>Process on your phone or on the server</li>
 </ul>
 </section>
 <section>
-<h2>طريقة التثبيت</h2>
+<h2>How to install</h2>
 <ol>
-<li>اضغط «تحميل التطبيق» وخلي المتصفح مفتوح لحد ما يخلص.</li>
-<li>افتح الملف من إشعار التحميل.</li>
-<li>إذا طلب إذن، فعّل «التثبيت من هذا المصدر»، وبعد التثبيت تگدر توقفه.</li>
-<li>إذا عندك نسخة قديمة وما قبل يتثبت، احفظ فيديوهاتك واحذفها أولاً.</li>
+<li>Tap “Download APK” and keep your browser open until it finishes.</li>
+<li>Open the file from the download notification.</li>
+<li>If asked, allow installs from this source. You can turn it off afterwards.</li>
+<li>If an older version blocks the install, save your videos, then uninstall it first.</li>
 </ol>
 </section>
 <section>
-<h2>قبل ما تستخدم</h2>
+<h2>Before you use it</h2>
 <ul>
-<li>وضع <b>Server</b> يرفع الفيديو أو الصورة إلى سيرفر على Hugging Face. وضع <b>Phone</b> يبقيه بهاتفك.</li>
-<li>السيرفر إله وقت مجاني يومي محدود، ويقبل فيديو لحد 10 ثواني.</li>
-<li>وضع الهاتف أبطأ ويحمّي الجهاز.</li>
-<li>نسخة تجريبية، وممكن تصادف أخطاء.</li>
+<li><b>Server</b> mode uploads your video or photo to a server on Hugging Face. <b>Phone</b> mode keeps it on your device.</li>
+<li>The server has limited free daily time and accepts videos up to 10 seconds.</li>
+<li>Phone mode is slower and warms up the device.</li>
+<li>This is a test version, so you may run into bugs.</li>
 </ul>
 </section>
 <footer class="small">
-<p>من صنع Narvex · للاستخدام غير التجاري</p>
-<p dir="ltr">Models: <a href="https://github.com/Sirosky/Upscale-Hub">Ani4K v2 by Sirosky</a> (<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>) · <a href="https://github.com/Kiteretsu77/APISR">APISR</a> · <a href="https://github.com/xinntao/Real-ESRGAN">Real-ESRGAN</a> · <a href="https://github.com/bilibili/ailab/tree/main/Real-CUGAN">Real-CUGAN</a> · <a href="https://github.com/hzwer/Practical-RIFE">RIFE</a></p>
+<p>Made by Narvex · Non-commercial use</p>
+<p>Models: <a href="https://github.com/Sirosky/Upscale-Hub">Ani4K v2 by Sirosky</a> (<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>) · <a href="https://github.com/Kiteretsu77/APISR">APISR</a> · <a href="https://github.com/xinntao/Real-ESRGAN">Real-ESRGAN</a> · <a href="https://github.com/bilibili/ailab/tree/main/Real-CUGAN">Real-CUGAN</a> · <a href="https://github.com/hzwer/Practical-RIFE">RIFE</a></p>
 </footer>
 </main>
 <script>
@@ -73,7 +73,7 @@ document.getElementById('share').onclick=async function(){
   const url=location.href.split('#')[0];
   try{
     if(navigator.share) await navigator.share({title:'TRF AI',url});
-    else{await navigator.clipboard.writeText(url);this.textContent='انتسخ الرابط';}
+    else{await navigator.clipboard.writeText(url);this.textContent='Link copied';}
   }catch(e){}
 };
 </script>
