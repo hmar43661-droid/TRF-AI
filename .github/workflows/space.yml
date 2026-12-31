@@ -16,4 +16,4 @@ jobs:
         run: |
           if [ -z "$HF_TOKEN" ]; then echo "::error::Add the HF_TOKEN repository secret, then re-run this job"; exit 1; fi
           pip install -q huggingface_hub
-          python -c "from huggingface_hub import HfApi; HfApi().upload_folder(folder_path='space', repo_id='Narvex/trf-ai-server', repo_type='space', commit_message='Deploy TRF AI server v14')"
+          python -c "from huggingface_hub import HfApi; HfApi().upload_folder(folder_path='space', repo_id='Narvex/trf-ai-server', repo_type='space', commit_message='Deploy TRF AI server v15')"

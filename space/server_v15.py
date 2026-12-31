@@ -89,8 +89,15 @@ try:
 except Exception as error:
     LOAD_ERRORS["cugan"] = f"{type(error).__name__}: {error}"[:200]
     print(f"Could not load cugan: {error}")
-SCALES = {"cugan": 2}  # every other model is 4x
-COMPARE_MODELS = ["apisr-fast", "apisr-hq", "cugan", "anime-hq", "anime-video"]
+# Ani4K v2 by Sirosky (CC BY-NC 4.0, non-commercial use only), a 2x model for modern anime.
+ANI4K_URL = "https://github.com/Sirosky/Upscale-Hub/releases/download/Ani4K-v2/2x_Ani4Kv2_G6i2_Compact_107500.pth"
+try:
+    MODELS["ani4k"] = load(ANI4K_URL)
+except Exception as error:
+    LOAD_ERRORS["ani4k"] = f"{type(error).__name__}: {error}"[:200]
+    print(f"Could not load ani4k: {error}")
+SCALES = {"cugan": 2, "ani4k": 2}  # every other model is 4x
+COMPARE_MODELS = ["ani4k", "apisr-fast", "apisr-hq", "cugan", "anime-hq", "anime-video"]
 
 
 def enlarge(model, frame, scale=4, tile=384, pad=10):
@@ -407,7 +414,7 @@ def process_depth(path, s):
     return output
 
 
-SECONDS_PER_FRAME = {"none": 0.2, "anime-video": 0.5, "apisr-fast": 1.0, "cugan": 1.0, "apisr-hq": 4.0}
+SECONDS_PER_FRAME = {"ani4k": 0.3, "none": 0.2, "anime-video": 0.5, "apisr-fast": 1.0, "cugan": 1.0, "apisr-hq": 4.0}
 
 
 def process_compare(path, s):
@@ -523,7 +530,7 @@ demo = gr.Interface(
     ],
     outputs=gr.File(label="Result"),
     api_name="process",
-    title="TRF AI Server v14",
+    title="TRF AI Server v15",
 )
 
 demo.queue(max_size=5).launch(show_error=True)
