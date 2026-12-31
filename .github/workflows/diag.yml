@@ -1,0 +1,13 @@
+name: Ani4K check
+on:
+  push:
+    branches: [diag-ani4k]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q spandrel pillow gradio_client
+      - run: python diag/t.py
