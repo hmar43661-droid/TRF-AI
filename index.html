@@ -23,9 +23,34 @@ h2{font-size:19px;margin-bottom:8px}
 ul,ol{padding-inline-start:22px}
 footer{margin-top:26px;text-align:center}
 a{color:var(--b)}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main{position:relative;z-index:1}
+header img{animation:float 4s ease-in-out infinite}
+.btn{animation:glow 2.4s ease-in-out infinite}
+.creator{text-align:center;overflow:hidden}
+.pic{width:240px;max-width:80%;aspect-ratio:1;margin:6px auto 14px;padding:4px;border-radius:50%;position:relative;animation:float 5s ease-in-out infinite}
+.pic::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--a),var(--b),#ff6bc1,var(--a));animation:spin 6s linear infinite}
+.pic img{position:relative;display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:4px solid var(--card)}
+.social{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px;padding:15px;border-radius:40px;color:#fff;font-weight:700;font-size:18px;text-decoration:none;position:relative;overflow:hidden;animation:pop 2s ease-in-out infinite}
+.social svg{width:26px;height:26px;fill:currentColor}
+.social::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-90px;background:linear-gradient(90deg,transparent,#ffffff70,transparent);transform:skewX(-20deg);animation:shine 3s infinite}
+.yt{background:linear-gradient(90deg,#ff0033,#d6002b);box-shadow:0 10px 30px #ff003355}
+.tg{background:linear-gradient(90deg,#2aabee,#1c8fd0);box-shadow:0 10px 30px #2aabee55;animation-delay:1s}
+.social:active{transform:scale(.95)}
+.bell{display:inline-block;animation:ring 2s infinite;transform-origin:top}
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s,transform .7s}
+.reveal.on{opacity:1;transform:none}
+@keyframes float{50%{transform:translateY(-10px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glow{50%{box-shadow:0 10px 50px #7b5cffcc}}
+@keyframes pop{50%{transform:scale(1.035)}}
+@keyframes shine{60%,100%{left:120%}}
+@keyframes ring{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(18deg)}80%{transform:rotate(-14deg)}90%{transform:rotate(8deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#fx{display:none}}
 </style>
 </head>
 <body>
+<canvas id="fx" aria-hidden="true"></canvas>
 <main>
 <header>
 <img src="logo.png" alt="TRF AI logo">
@@ -35,6 +60,13 @@ a{color:var(--b)}
 <a class="btn" id="dl" href="https://github.com/hmar43661-droid/TRF-AI/releases/download/v0.15/TRF-AI-v0.15.apk">Download APK</a>
 <p class="small" style="text-align:center">Version 0.15 · about 130 MB · Android 8+ (AI features need Android 9+) · 64-bit ARM</p>
 <button class="share" id="share">Share this page</button>
+<section class="creator">
+<div class="pic"><img src="creator.jpg" alt="Narvex AMV artwork"></div>
+<h2>Narvex AMV <span class="bell">🔔</span></h2>
+<p class="sub">AMVs, edits and app updates. Join the crew!</p>
+<a class="social yt" href="https://youtube.com/@narvex_amv" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1z"/></svg>SUBSCRIBE</a>
+<a class="social tg" href="https://t.me/narvexamv" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.9 4.3 18.7 19.6c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.4-5 9.1-8.2c.4-.3-.1-.5-.6-.2L6.2 13.3l-4.8-1.5c-1-.3-1.1-1 .2-1.5L20.5 3c.9-.3 1.7.2 1.4 1.3z"/></svg>Join the Telegram</a>
+</section>
 <section>
 <h2>Features</h2>
 <ul>
@@ -76,6 +108,33 @@ document.getElementById('share').onclick=async function(){
     else{await navigator.clipboard.writeText(url);this.textContent='Link copied';}
   }catch(e){}
 };
+
+(function(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if('IntersectionObserver' in window){
+    const io=new IntersectionObserver(list=>list.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}}));
+    document.querySelectorAll('section').forEach(el=>{el.classList.add('reveal');io.observe(el)});
+  }
+  const c=document.getElementById('fx'),x=c.getContext('2d'),colors=['#9b6bff','#4fd1ff','#ff6bc1','#ffffff'];
+  let w,h,dots=[],stars=[];
+  const make=()=>({x:Math.random()*w,y:Math.random()*h,r:1+Math.random()*3,v:.2+Math.random()*.7,p:Math.random()*6.3,c:colors[Math.random()*4|0]});
+  function size(){w=c.width=innerWidth;h=c.height=innerHeight}
+  size();addEventListener('resize',size);
+  for(let i=0;i<55;i++)dots.push(make());
+  (function draw(t){
+    x.clearRect(0,0,w,h);
+    for(const d of dots){
+      d.y-=d.v;d.p+=.02;d.x+=Math.sin(d.p)*.4;
+      if(d.y<-10){d.y=h+10;d.x=Math.random()*w}
+      x.globalAlpha=.35+.35*Math.sin(d.p*2);x.fillStyle=d.c;x.shadowColor=d.c;x.shadowBlur=10;
+      x.beginPath();x.arc(d.x,d.y,d.r,0,6.3);x.fill();
+    }
+    if(Math.random()<.012)stars.push({x:Math.random()*w,y:Math.random()*h*.5,a:1});
+    x.shadowBlur=0;x.strokeStyle='#cfe4ff';x.lineWidth=1.5;
+    stars=stars.filter(s=>{x.globalAlpha=s.a;x.beginPath();x.moveTo(s.x,s.y);x.lineTo(s.x-40,s.y-20);x.stroke();s.x+=7;s.y+=3.5;s.a-=.02;return s.a>0});
+    x.globalAlpha=1;requestAnimationFrame(draw);
+  })();
+})();
 </script>
 </body>
 </html>
