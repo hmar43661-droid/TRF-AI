@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TRF AI — App Errors</title>
+<style>
+:root{--bg:#070914;--card:#141a2e;--line:#2a3354;--text:#eef0ff;--muted:#9aa3c2;--a:#9b6bff;--b:#4fd1ff}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(80% 50% at 80% 0,#2a1a5e 0,transparent 70%),radial-gradient(70% 40% at 0 35%,#0d3a52 0,transparent 70%),var(--bg);color:var(--text);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;line-height:1.8;min-height:100vh}
+main{max-width:560px;margin:auto;padding:40px 18px}
+header{text-align:center}
+header img{width:112px;height:112px;object-fit:contain;filter:drop-shadow(0 8px 30px #9b6bff88)}
+h1{font-size:44px;letter-spacing:2px;background:linear-gradient(90deg,var(--b),var(--a));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub,.small{color:var(--muted)}
+.small{font-size:13px}
+.btn{display:block;margin:26px 0 8px;padding:17px;border-radius:40px;background:linear-gradient(90deg,var(--a),#6b7dff);color:#fff;text-align:center;font-size:20px;font-weight:700;text-decoration:none;box-shadow:0 10px 34px #7b5cff66;transition:transform .15s}
+.btn:active{transform:scale(.96)}
+.share{display:block;width:100%;margin-top:14px;padding:12px;border-radius:40px;background:none;border:1px solid var(--line);color:var(--text);font:inherit;cursor:pointer}
+section{background:#141a2ecc;border:1px solid var(--line);border-radius:24px;padding:20px;margin-top:20px}
+h2{font-size:19px;margin-bottom:8px}
+ul,ol{padding-inline-start:22px}
+footer{margin-top:26px;text-align:center}
+a{color:var(--b)}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main{position:relative;z-index:1}
+header img{animation:float 4s ease-in-out infinite}
+.btn{animation:glow 2.4s ease-in-out infinite}
+.creator{text-align:center;overflow:hidden}
+.pic{width:240px;max-width:80%;aspect-ratio:1;margin:6px auto 14px;padding:4px;border-radius:50%;position:relative;animation:float 5s ease-in-out infinite}
+.pic::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--a),var(--b),#ff6bc1,var(--a));animation:spin 6s linear infinite}
+.pic img{position:relative;display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:4px solid var(--card)}
+.social{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px;padding:15px;border-radius:40px;color:#fff;font-weight:700;font-size:18px;text-decoration:none;position:relative;overflow:hidden;animation:pop 2s ease-in-out infinite}
+.social svg{width:26px;height:26px;fill:currentColor}
+.social::after{content:"";position:absolute;top:0;bottom:0;width:60px;left:-90px;background:linear-gradient(90deg,transparent,#ffffff70,transparent);transform:skewX(-20deg);animation:shine 3s infinite}
+.yt{background:linear-gradient(90deg,#ff0033,#d6002b);box-shadow:0 10px 30px #ff003355}
+.tg{background:linear-gradient(90deg,#2aabee,#1c8fd0);box-shadow:0 10px 30px #2aabee55;animation-delay:1s}
+.social:active{transform:scale(.95)}
+.bell{display:inline-block;animation:ring 2s infinite;transform-origin:top}
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s,transform .7s}
+.reveal.on{opacity:1;transform:none}
+@keyframes float{50%{transform:translateY(-10px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glow{50%{box-shadow:0 10px 50px #7b5cffcc}}
+@keyframes pop{50%{transform:scale(1.035)}}
+@keyframes shine{60%,100%{left:120%}}
+@keyframes ring{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(18deg)}80%{transform:rotate(-14deg)}90%{transform:rotate(8deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#fx{display:none}}
+textarea,select,input{width:100%;margin:6px 0 12px;padding:12px;border-radius:14px;border:1px solid var(--line);background:#0b0f1f;color:var(--text);font:inherit}
+textarea{min-height:150px;direction:ltr}
+button.btn{width:100%;border:0;cursor:pointer;font-family:inherit;margin:8px 0;animation:none}
+details{margin-top:10px}summary{cursor:pointer;font-weight:700}
+h1.t{font-size:32px}
+</style>
+</head>
+<body>
+<main>
+<header><img src="logo.png" alt="TRF AI logo"><h1 class="t">App Errors</h1>
+<p class="sub">Got an error? Copy it and send it to us.</p></header>
+<section>
+<h2>Report an error</h2>
+<ol><li>In the app, tap <b>Copy</b> on the error box.</li><li>Paste it below.</li><li>Tap <b>Copy report</b>, then send it on Telegram.</li></ol>
+<label for="err">Error message</label>
+<textarea id="err" placeholder="IllegalStateException: ..."></textarea>
+<label for="what">What were you doing?</label>
+<select id="what"><option>Upscale (Server)</option><option>Upscale (Phone)</option><option>Smooth</option><option>Time remap</option><option>Depth map</option><option>Compare models</option><option>Other</option></select>
+<label for="phone">Phone model (optional)</label>
+<input id="phone">
+<button class="btn" id="copy">Copy report</button>
+<a class="social tg" href="https://t.me/narvexamv" target="_blank" rel="noopener">Open Telegram</a>
+<p class="small" id="msg" role="status">Never send passwords or tokens. Tokens starting with hf_ are removed from the report.</p>
+</section>
+<section>
+<h2>Quick fixes</h2>
+<details><summary>Daily GPU time is used up</summary><p>Wait for the reset, or add your own Hugging Face <b>Read</b> token in Account. Phone mode still works.</p></details>
+<details><summary>Unknown model / old server</summary><p>Update the app, then tap Account → Check server.</p></details>
+<details><summary>The app will not install</summary><p>Save your videos, uninstall the old version, then install again.</p></details>
+<details><summary>Upload stays stuck</summary><p>Check your connection and try a shorter clip.</p></details>
+</section>
+<footer class="small"><a href="./">Back to the download page</a></footer>
+</main>
+<script>
+document.getElementById('copy').onclick=async function(){
+  const v=id=>document.getElementById(id).value.trim(), msg=document.getElementById('msg');
+  if(!v('err')){msg.textContent='Paste the error message first.';return}
+  const report=('TRF AI error report\nActivity: '+v('what')+'\nPhone: '+(v('phone')||'-')+'\n\n'+v('err')).replace(/hf_[A-Za-z0-9]+/g,'[token removed]');
+  try{await navigator.clipboard.writeText(report);msg.textContent='Copied. Now paste it in Telegram.'}
+  catch(e){const t=document.getElementById('err');t.value=report;t.select();msg.textContent='Select all and copy the text above.'}
+};
+</script>
+</body>
+</html>
