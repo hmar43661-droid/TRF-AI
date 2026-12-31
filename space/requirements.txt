@@ -1,0 +1,9 @@
+torchvision
+spandrel
+ccvfi
+einops
+imageio-ffmpeg
+numpy
+opencv-python-headless
+pillow
+transformers

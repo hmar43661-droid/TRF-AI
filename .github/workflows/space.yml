@@ -1,0 +1,19 @@
+name: Deploy Hugging Face Space
+on:
+  push:
+    branches: [v0.9]
+    paths: ['space/**', '.github/workflows/space.yml']
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload files to the Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          if [ -z "$HF_TOKEN" ]; then echo "::error::Add the HF_TOKEN repository secret, then re-run this job"; exit 1; fi
+          pip install -q huggingface_hub
+          python -c "from huggingface_hub import HfApi; HfApi().upload_folder(folder_path='space', repo_id='Narvex/trf-ai-server', repo_type='space', commit_message='Deploy TRF AI server v14')"
