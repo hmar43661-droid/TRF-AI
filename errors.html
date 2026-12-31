@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AMVspace — App Errors</title>
+<title>TRF AI — App Errors</title>
 <style>
 :root{--bg:#070914;--card:#141a2e;--line:#2a3354;--text:#eef0ff;--muted:#9aa3c2;--a:#9b6bff;--b:#4fd1ff}
 *{box-sizing:border-box;margin:0}
@@ -55,7 +55,7 @@ h1.t{font-size:32px}
 </head>
 <body>
 <main>
-<header><img src="logo.png" alt="AMVspace logo"><h1 class="t">App Errors</h1>
+<header><img src="logo.png" alt="TRF AI logo"><h1 class="t">App Errors</h1>
 <p class="sub">Got an error? Copy it and send it to us.</p></header>
 <section>
 <h2>Report an error</h2>
@@ -83,7 +83,7 @@ h1.t{font-size:32px}
 document.getElementById('copy').onclick=async function(){
   const v=id=>document.getElementById(id).value.trim(), msg=document.getElementById('msg');
   if(!v('err')){msg.textContent='Paste the error message first.';return}
-  const report=('AMVspace error report\nActivity: '+v('what')+'\nPhone: '+(v('phone')||'-')+'\n\n'+v('err')).replace(/hf_[A-Za-z0-9]+/g,'[token removed]');
+  const report=('TRF AI error report\nActivity: '+v('what')+'\nPhone: '+(v('phone')||'-')+'\n\n'+v('err')).replace(/hf_[A-Za-z0-9]+/g,'[token removed]');
   try{await navigator.clipboard.writeText(report);msg.textContent='Copied. Now paste it in Telegram.'}
   catch(e){const t=document.getElementById('err');t.value=report;t.select();msg.textContent='Select all and copy the text above.'}
 };
