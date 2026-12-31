@@ -523,7 +523,7 @@ demo = gr.Interface(
     ],
     outputs=gr.File(label="Result"),
     api_name="process",
-    title="TRF AI Server",
+    title="TRF AI Server v14",
 )
 
 demo.queue(max_size=5).launch(show_error=True)

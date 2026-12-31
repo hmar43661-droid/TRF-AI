@@ -37,7 +37,7 @@ jobs:
 
       - name: Extract source and download models
         run: |
-          unzip -q TRF-AI-Android-Source-v0.13.zip -d source
+          unzip -q TRF-AI-Android-Source-v0.14.zip -d source
           cd source && sh tools/fetch.sh
 
       - name: Build APK
@@ -47,6 +47,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: TRF-AI-v0.13
+          name: TRF-AI-v0.14
           path: source/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
