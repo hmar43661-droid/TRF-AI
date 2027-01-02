@@ -38,7 +38,7 @@ jobs:
 
       - name: Extract source and download models
         run: |
-          unzip -q TRF-AI-Android-Source-v0.25.zip -d source
+          unzip -q TRF-AI-Android-Source-v0.26.zip -d source
           cd source && sh tools/fetch.sh
 
       - name: Load signing key
@@ -66,7 +66,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: TRF-AI-v0.25
+          name: TRF-AI-v0.26
           path: source/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
 
@@ -75,6 +75,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # The public APK is signed with the owner key outside CI; this one is its input.
-          cp source/app/build/outputs/apk/release/app-release.apk TRF-AI-v0.25-ci.apk
-          gh release view v0.25 >/dev/null 2>&1 || gh release create v0.25 --prerelease --target "$GITHUB_SHA" --title "TRF AI 0.25" --notes "Test build"
-          gh release upload v0.25 TRF-AI-v0.25-ci.apk --clobber
+          cp source/app/build/outputs/apk/release/app-release.apk TRF-AI-v0.26-ci.apk
+          gh release view v0.26 >/dev/null 2>&1 || gh release create v0.26 --prerelease --target "$GITHUB_SHA" --title "TRF AI 0.26" --notes "Test build"
+          gh release upload v0.26 TRF-AI-v0.26-ci.apk --clobber
