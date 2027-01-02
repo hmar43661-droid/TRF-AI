@@ -37,17 +37,35 @@ jobs:
 
       - name: Extract source and download models
         run: |
-          unzip -q TRF-AI-Android-Source-v0.23.zip -d source
+          unzip -q TRF-AI-Android-Source-v0.24.zip -d source
           cd source && sh tools/fetch.sh
 
+      - name: Load signing key
+        env:
+          KEYSTORE: ${{ secrets.TRF_KEYSTORE }}
+          PASSWORD: ${{ secrets.TRF_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE" ] && [ -n "$PASSWORD" ]; then
+            printf %s "$KEYSTORE" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/trf.p12"
+            echo "SIGNING_STORE_FILE=$RUNNER_TEMP/trf.p12" >> "$GITHUB_ENV"
+            echo "Signing: stable key"
+          else
+            echo "::warning::Signing: temporary key (secrets TRF_KEYSTORE / TRF_KEY_PASSWORD are not set)"
+          fi
+
       - name: Build APK
+        env:
+          SIGNING_PASSWORD: ${{ secrets.TRF_KEY_PASSWORD }}
         working-directory: source
         run: gradle --no-daemon --stacktrace assembleRelease
+
+      - name: Show signing certificate
+        run: $ANDROID_HOME/build-tools/35.0.0/apksigner verify --print-certs source/app/build/outputs/apk/release/app-release.apk | grep SHA-256
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: TRF-AI-v0.23
+          name: TRF-AI-v0.24
           path: source/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
 
@@ -55,6 +73,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp source/app/build/outputs/apk/release/app-release.apk TRF-AI-v0.23.apk
-          gh release view v0.23 >/dev/null 2>&1 || gh release create v0.23 --prerelease --target "$GITHUB_SHA" --title "TRF AI 0.23" --notes "Test build"
-          gh release upload v0.23 TRF-AI-v0.23.apk --clobber
+          cp source/app/build/outputs/apk/release/app-release.apk TRF-AI-v0.24.apk
+          gh release view v0.24 >/dev/null 2>&1 || gh release create v0.24 --prerelease --target "$GITHUB_SHA" --title "TRF AI 0.24" --notes "Test build"
+          gh release upload v0.24 TRF-AI-v0.24.apk --clobber
