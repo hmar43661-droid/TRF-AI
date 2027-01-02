@@ -3,6 +3,7 @@ name: TRF AI Android Build
 on:
   push:
     branches: [main, v0.9]
+    paths-ignore: ['signatures/**']
   workflow_dispatch:
 
 permissions:

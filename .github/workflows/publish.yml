@@ -1,0 +1,30 @@
+name: Publish signed APK
+
+on:
+  push:
+    branches: [v0.9]
+    paths: ['signatures/*.block']
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Attach the signature and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          block=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'signatures/*.block' | head -n 1)
+          tag=$(basename "$block" .block)
+          gh release download "$tag" -p "TRF-AI-$tag-ci.apk"
+          python3 signing/apply.py "TRF-AI-$tag-ci.apk" "$block" "TRF-AI-$tag.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "TRF-AI-$tag.apk" | tee certs.txt
+          grep -qi 1281ecc5b3b89728b2904400c9547000dcc1fb86ccdda105fa7086e7571fc771 certs.txt
+          gh release upload "$tag" "TRF-AI-$tag.apk" --clobber
+          gh release delete-asset "$tag" "TRF-AI-$tag-ci.apk" --yes
